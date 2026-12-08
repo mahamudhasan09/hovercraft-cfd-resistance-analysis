@@ -37,14 +37,36 @@ flowchart TD
 | --- | --- |
 | ![Inlet settings](boundary_conditions/Inlet%20Boundary%20Condition.JPG) | ![Outlet settings](boundary_conditions/Outlet%20Boundary%20Condition.JPG) |
 
-## Simulation cases
+## Corrected CFD results
 
-| Inlet velocity | Mesh fineness | Approximate cell count |
-| --- | ---: | ---: |
-| 5 knots | 7 | 719,200 |
-| 20 knots | 7 | 748,400 |
+All cases use bow-first relative airflow. The nominal fineness-7 meshes have different cell counts. Values below are final saved force-monitor magnitudes from the technical simulation report (8 December 2026, sections 6–7), not experimentally validated measurements.
 
-These are reported case settings; additional cases and mesh sensitivity checks are ongoing.
+| Speed (kn) | Cells (approx.) | Pressure drag (N) | Viscous drag (N) | Total drag (N) | Effective power (kW) |
+|---:|---:|---:|---:|---:|---:|
+| 5 | 719200 | 7.289 | 0.432 | 7.722 | 0.0199 |
+| 10 | 748400 | 34.095 | 1.268 | 35.363 | 0.1819 |
+| 15 | 748800 | 77.179 | 2.653 | 79.832 | 0.6160 |
+| 20 | 748400 | 137.820 | 4.400 | 142.220 | 1.4633 |
+
+![Resistance versus speed](results/speed_sweep.svg)
+
+For negative-X relative airflow, resistance is the magnitude of the integrated X-directed pressure and viscous forces, $D=|F_{p,x}+F_{v,x}|$. Effective aerodynamic power is $P_E=DU$, with speed in m/s and power in W. This is not installed propulsion power.
+
+## Mesh sensitivity at 20 knots
+
+| Fineness | Cells | Drag (N) |
+|---:|---:|---:|
+| 3 | ~128900 | 170.398 |
+| 5 | 555806 | 153.875 |
+| 7 | ~748400 | 142.220 |
+
+![Mesh sensitivity](results/mesh_sensitivity.svg)
+
+The medium-to-fine reduction is 7.57% relative to the medium mesh. Mesh independence is not demonstrated; no GCI or absolute error estimate is claimed.
+
+## Numerical setup and limitations
+
+Steady incompressible external air flow; stationary craft; negative-X velocity at Max X, zero-gauge pressure at Min X, nominal symmetry on remaining far-field boundaries and no-slip body walls. Runs used 1000 pseudo-iterations. Earlier rear-first and incorrect-inlet cases are excluded from the corrected results. Full residual histories, mass balance, wall resolution, domain sensitivity and experimental validation remain outstanding. Cushion flow, water/free-surface effects, spray, skirt interactions and fan plume are excluded.
 
 ## Residual convergence
 
@@ -58,7 +80,7 @@ Residual histories are used alongside force histories to assess numerical conver
 
 The uploaded CSV contains pressure, viscous and total force components along the three coordinate axes. Aerodynamic resistance will be evaluated using the component aligned with the incoming flow, with the sign convention and averaging interval documented before reporting final values.
 
-The resistance-versus-speed plot will be added after case identification and numerical verification.
+The corrected summary above is transcribed from the simulation audit; the original CSV link is retained as historical evidence.
 
 ## Repository navigation
 
