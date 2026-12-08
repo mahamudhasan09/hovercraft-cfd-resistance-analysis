@@ -36,9 +36,7 @@ This project investigates the aerodynamic resistance characteristics of a hoverc
 
 Additional simulation cases and validation results will be incorporated as the research progresses.
 
-## SimScale Project
 
-(https://www.simscale.com/workbench/?pid=3129980723260646411)]
 
 ## Project Status
 
