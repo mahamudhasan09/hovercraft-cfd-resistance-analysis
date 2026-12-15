@@ -37,7 +37,7 @@ out['holdout']=dict(rows=ho,MAPE=100*sum(abs(a-b)/a for _,a,b in ho)/len(ho))
 out['reg']={k:{q:v for q,v in d.items() if q!='pred'} for k,d in REG.items()};out['sk']={q:v for q,v in SK.items() if q!='pred'}
 out['data']=[dict(r,p=p,ps=ps) for r,p,ps in zip(D,REG['M4']['pred'],SK['pred'])]
 # --- mass iteration
-CFD={5:(7.2892,.4324),10:(34.0954,1.2679),15:(77.179,2.653),20:(137.8199,4.4002)}
+CFD={5:(7.28373108,.40787384),10:(29.5715898,1.3908223),15:(67.4818057,2.84294103),20:(119.6150882734,4.82184464243)}
 Cd=.61;h=.025
 def mass(fuel):
     return [ # name, kg, x,y,z mm, source
@@ -67,7 +67,7 @@ def craft(m):
         V=s*kn;F=V/math.sqrt(G*Lc);x=F*F/lam;w=Rw(p,V,Lc,Bc)/W;r=dict(F=F,x=x,w=w)
         reg=sum(a*b for a,b in zip(REG['M4']['b'],forms['M4'][1](r)))*W
         sk=sum(a*b for a,b in zip(SK['b'],forms['M2'][1](r)))*W
-        air=sum(CFD[s]) if s in CFD else 1.34199*V*V
+        air=sum(CFD[s]) if s in CFD else 1.17549*V*V
         mom=ra*Q*V;num=air+mom+w*W+sk
         R.append(dict(kn=s,V=V,F=F,x=x,w=w,air=air,mom=mom,wave=w*W,skirt=sk,num=num,reg=reg,diff=100*(reg-num)/num))
     return R
