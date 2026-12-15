@@ -1,15 +1,13 @@
-# CFD-Based Aerodynamic Resistance Analysis of a Hovercraft
+# Resistance Analysis of a Passenger Hovercraft: CFD and Regression
 
 ![CFD](https://img.shields.io/badge/CFD-External%20Flow-2563eb)
 ![Rhino 3D](https://img.shields.io/badge/CAD-Rhino%203D-555555)
 ![SimScale](https://img.shields.io/badge/Solver%20Platform-SimScale-0078D4)
-![Status](https://img.shields.io/badge/Research-Ongoing-orange)
+![Python](https://img.shields.io/badge/Calculations-Python-3776AB)
 
 Undergraduate thesis research | Naval Architecture and Marine Engineering | BUET
 
-<p align="center"><img src="visualizations/geometry_isometric.webp" alt="Rhino CAD model of the hovercraft" width="480"></p>
-
-*Isometric view of the first CAD model, as used in the simulations.*
+<p align="center"><img src="visualizations/m_front_quarter.png" alt="Rhino model of the passenger hovercraft" width="520"></p>
 
 ## Research overview
 
@@ -18,23 +16,23 @@ This project is the preliminary design of a small amphibious passenger hovercraf
 - **Numerical method:** air drag from SimScale simulations, plus calculated momentum, wave-making and skirt drag.
 - **Regression method:** an equation fitted to 25 published towing-tank measurements of an air cushion vehicle model.
 
-At 20 knots the numerical method gives 688 N and the regression gives 651 N. Over the four speeds the regression is 5 to 15% lower. These results use the updated geometry.
+At 20 knots the numerical method gives 688 N and the regression gives 651 N. Over the four speeds the regression is 5 to 15% lower.
 
-[Geometry](geometry/) · [Boundary conditions](boundary_conditions/) · [Convergence](convergence/) · [Simulation results](simulation%20results/) · [Calculations](calculation/) · [Results](results/)
+[Geometry](geometry/) · [Simulation results](simulation%20results/) · [Results](results/) · [Calculations](calculation/)
 
-## Updated Rhino model
+## Rhino model
 
 | Outside | Inside and machinery |
 |---|---|
-| ![Updated model, front view](visualizations/m_front_quarter.png) | ![Updated model, inside view](visualizations/m_inside.png) |
+| ![Front view](visualizations/m_front_quarter.png) | ![Inside view](visualizations/m_inside.png) |
 
-The updated model adds doors, windows, seats, two 0.60 m lift fans, two engines, a 1.30 m ducted propeller, three rudders and safety equipment. The hull is 4.0 m long and 2.0 m wide, and the loaded mass is 865 kg.
+The hull is 4.0 m long and 2.0 m wide, and the loaded mass is 865 kg. The model has doors, windows, four seats, two 0.60 m lift fans, two engines, a 1.30 m ducted propeller, three rudders and safety equipment.
 
-The simulations were first run on the first model. They were then repeated on the updated geometry, which adds the propeller duct and its supports, the engines, the shaft and the rudders. Propeller blades, guards and small fittings were left out, and the propeller is not running in the simulation.
+The simulated shape includes the hull, skirt, cabin, propeller duct and its supports, engines, shaft and rudders. Propeller blades, guards and small fittings were left out, and the propeller is not running in the simulation.
 
-[Updated model](geometry/Passenger_Hovercraft_Thesis_updated.3dm) · [First model, as simulated](geometry/Passenger_Hovercraft_Thesis%202.3dm)
+[Rhino model](geometry/Passenger_Hovercraft_Thesis.3dm) · [Simulated shape (STEP)](geometry/Hovercraft_CFD_Obstacle.stp) · [Simulated shape (Parasolid)](geometry/Hovercraft_CFD_Obstacle.x_t)
 
-## Computational methodology
+## Simulation setup
 
 ```mermaid
 flowchart TD
@@ -42,40 +40,42 @@ flowchart TD
  B --> C[Mesh generation]
  C --> D[Boundary conditions]
  D --> E[CFD simulation - SimScale]
- E --> F[Convergence assessment]
+ E --> F[Convergence check]
  F --> G[Force extraction and resistance analysis]
 ```
 
-## Computational mesh
+| Item | Setting |
+|---|---|
+| Flow model | Steady, incompressible RANS |
+| Turbulence model | k-omega SST |
+| Domain | x from -24 to 16 m, y from -8 to 10 m, z from -3 to 9 m |
+| Inlet | Velocity of 2.57, 5.14, 7.72 and 10.29 m/s in the negative X direction, at Max X |
+| Outlet | Gauge pressure of 0 Pa, at Min X |
+| Other outer faces | Symmetry |
+| Craft surface | No-slip wall |
+| Mesh | Standard mesher, fineness 7, about 1.3 million cells |
+| Iterations | 1000 |
 
-![Mesh inspection](simulation%20results/Mesh%20Inspection.JPG)
+| Geometry in SimScale | Mesh |
+|---|---|
+| ![Geometry](simulation%20results/setup/Geometry%20in%20SimScale.png) | ![Mesh](simulation%20results/setup/Mesh.png) |
 
-*Uploaded mesh inspection screenshot.*
+The air drag is the magnitude of the pressure and viscous forces on the craft in the flow direction, $D=|F_{p,x}+F_{v,x}|$.
 
-![Mesh cross-section](visualizations/mesh_cross_section_f7.webp)
+## Air drag from the simulations
 
-*Longitudinal mesh cross-section, corrected 20-knot case, fineness 7.*
+| Speed (kn) | Pressure drag (N) | Viscous drag (N) | Air drag (N) |
+|---:|---:|---:|---:|
+| 5 | 7.284 | 0.408 | 7.69 |
+| 10 | 29.572 | 1.391 | 30.96 |
+| 15 | 67.482 | 2.843 | 70.32 |
+| 20 | 119.615 | 4.822 | 124.44 |
 
-## Boundary conditions
+![Air drag](results/c_cfd.png)
 
-| Inlet | Outlet |
-| --- | --- |
-| ![Inlet settings](boundary_conditions/Inlet%20Boundary%20Condition.JPG) | ![Outlet settings](boundary_conditions/Outlet%20Boundary%20Condition.JPG) |
+[Download the air drag data](results/air_drag.csv)
 
-## CFD results with the updated geometry
-
-The same SimScale setup was used as for the first geometry. Only the shape changed. The final runs use fineness 7, with about 1.3 million cells.
-
-| Speed (kn) | Pressure drag (N) | Viscous drag (N) | Air drag, updated (N) | Air drag, first geometry (N) | Change |
-|---:|---:|---:|---:|---:|---:|
-| 5 | 7.284 | 0.408 | 7.69 | 7.72 | -0.4% |
-| 10 | 29.572 | 1.391 | 30.96 | 35.36 | -12.4% |
-| 15 | 67.482 | 2.843 | 70.33 | 79.83 | -11.9% |
-| 20 | 119.615 | 4.822 | 124.44 | 142.22 | -12.5% |
-
-![Air drag with the updated geometry](results/c_cfd.png)
-
-**Mesh study at 20 knots**
+## Mesh study at 20 knots
 
 | Fineness | Cells (approx.) | Air drag (N) |
 |---:|---:|---:|
@@ -83,77 +83,23 @@ The same SimScale setup was used as for the first geometry. Only the shape chang
 | 5 | 1200000 | 126.66 |
 | 7 | 1300000 | 124.44 |
 
-The drag changes by 1.8% between the last two meshes. With the first geometry it changed by 7.6%. At every mesh fineness the updated geometry gives less drag than the first geometry, so the drop comes from the shape and not from the mesh.
+The drag changes by 1.8% between the last two meshes, so the fineness-7 result is close to mesh independent. No grid convergence index is claimed.
 
-| Geometry in SimScale | Mesh |
-|---|---|
-| ![Geometry](simulation%20results/updated%20geometry/Geometry%20in%20SimScale%20updated.png) | ![Mesh](simulation%20results/updated%20geometry/Mesh%20view%20updated.png) |
-
-**Flow at 20 knots**
+## Flow at 20 knots
 
 | Side-view velocity | Top-view velocity |
 |---|---|
-| ![Side view](simulation%20results/updated%20geometry/Side-view%20velocity%20contour%2020%20knots%20updated.png) | ![Top view](simulation%20results/updated%20geometry/Top-view%20velocity%20contour%2020%20knots%20updated.png) |
-| **Surface pressure** | **Residuals** |
-| ![Surface pressure](simulation%20results/updated%20geometry/Surface%20pressure%2020%20knots%20updated.png) | ![Residuals](simulation%20results/updated%20geometry/Residuals%20plot%2020%20knots%20updated.png) |
+| ![Side view](simulation%20results/20%20knots/Side-view%20velocity%2020%20knots.png) | ![Top view](simulation%20results/20%20knots/Top-view%20velocity%2020%20knots.png) |
 
-The [updated geometry folder](simulation%20results/updated%20geometry/) has the force data, residuals, velocity contours, surface pressure and streamlines for 5, 10, 15 and 20 knots. The simulated shape is in [geometry/updated CFD geometry](geometry/updated%20CFD%20geometry/).
+![Side-view velocity close-up](simulation%20results/20%20knots/Side-view%20velocity%20close-up%2020%20knots.png)
 
-## First geometry: corrected CFD results
+The contours show a low-speed wake behind the cabin and the propeller duct.
 
-The sections below are the earlier simulations of the first geometry. They are kept for comparison.
-
-
-All cases use bow-first relative airflow. The nominal fineness-7 meshes have different cell counts. Values below are final saved force-monitor magnitudes from the technical simulation report (8 December 2026, sections 6–7), not experimentally validated measurements.
-
-| Speed (kn) | Cells (approx.) | Pressure drag (N) | Viscous drag (N) | Total drag (N) | Effective power (kW) |
-|---:|---:|---:|---:|---:|---:|
-| 5 | 719200 | 7.289 | 0.432 | 7.722 | 0.0199 |
-| 10 | 748400 | 34.095 | 1.268 | 35.363 | 0.1819 |
-| 15 | 748800 | 77.179 | 2.653 | 79.832 | 0.6160 |
-| 20 | 748400 | 137.820 | 4.400 | 142.220 | 1.4633 |
-
-![Resistance versus speed](results/speed_sweep.svg)
-
-For negative-X relative airflow, resistance is the magnitude of the integrated X-directed pressure and viscous forces, $D=|F_{p,x}+F_{v,x}|$. Effective aerodynamic power is $P_E=DU$, with speed in m/s and power in W. This is not installed propulsion power.
-
-![Effective aerodynamic power versus speed](results/effective_power.svg)
-
-[Download corrected speed-sweep data](results/speed_sweep.csv)
-
-## First geometry: flow visualization
-
-All five CFD visualizations correspond to the researcher-confirmed corrected 20-knot, fineness-7 case.
-
-| Longitudinal velocity contour | Horizontal velocity contour |
+| Surface pressure | Residuals |
 |---|---|
-| ![Side velocity](visualizations/velocity_side_20kn.webp) | ![Top velocity](visualizations/velocity_top_20kn.webp) |
+| ![Surface pressure](simulation%20results/20%20knots/Surface%20pressure%2020%20knots.png) | ![Residuals](simulation%20results/20%20knots/Residuals%2020%20knots.png) |
 
-The contours show a downstream velocity deficit and flow deflection around the craft.
-
-### Surface pressure
-
-![Surface pressure](visualizations/surface_pressure_20kn.webp)
-
-The bow exhibits elevated pressure relative to surrounding regions, consistent with deceleration of the incoming flow. Pressure loads account for approximately 96.9% of the final axial drag in this case.
-
-### Velocity-colored streamlines
-
-![Streamlines](visualizations/streamlines_20kn.webp)
-
-Particle traces illustrate flow deflection and the lower-speed wake. These qualitative visualizations do not independently establish convergence, recirculation or experimental validity.
-
-## First geometry: mesh sensitivity at 20 knots
-
-| Fineness | Cells | Drag (N) |
-|---:|---:|---:|
-| 3 | ~128900 | 170.398 |
-| 5 | 555806 | 153.875 |
-| 7 | ~748400 | 142.220 |
-
-![Mesh sensitivity](results/mesh_sensitivity.svg)
-
-The medium-to-fine reduction is 7.57% relative to the medium mesh. Mesh independence is not demonstrated; no GCI or absolute error estimate is claimed.
+The same set of pictures and the force data for each speed are in [5 knots](simulation%20results/5%20knots/), [10 knots](simulation%20results/10%20knots/), [15 knots](simulation%20results/15%20knots/) and [20 knots](simulation%20results/20%20knots/). The force data for the coarser meshes are in [mesh study](simulation%20results/mesh%20study/).
 
 ## Total resistance: numerical method and regression
 
@@ -166,11 +112,24 @@ The medium-to-fine reduction is 7.57% relative to the medium mesh. Mesh independ
 
 ![Total resistance from the two methods](results/c_compare.png)
 
-The air drag comes from the updated-geometry simulations. At 20 knots it is about 18% of the total. With the first geometry the numerical total at 20 knots was 706 N. The wave-making drag uses linear theory for a moving pressure patch, and the skirt drag is based on published model tests.
+![Parts of the numerical resistance](results/c_components.png)
+
+The air drag comes from the simulations. At 20 knots it is about 18% of the total. The wave-making drag uses linear theory for a moving pressure patch, and the skirt drag is based on published model tests.
 
 The regression equation is D/W = 0.02775 + 0.0003723 x + 0.5452 w + 0.3599/x, where x is the squared Froude number divided by the cushion loading p/(ρgL), and w is the theoretical wave drag divided by weight. It has R² = 0.92 for the 25 test points.
 
+![Regression fit](results/c_reg_fit.png)
+
 The two methods are not fully independent. Both use the same wave theory, and the skirt drag comes from the same model tests as the regression. The comparison shows consistency and does not replace a model test of this hull.
+
+| Speed (kn) | Effective power, numerical (kW) | Effective power, regression (kW) |
+|---:|---:|---:|
+| 5 | 2.50 | 2.24 |
+| 10 | 4.34 | 3.69 |
+| 15 | 4.98 | 4.69 |
+| 20 | 7.08 | 6.70 |
+
+Effective power is resistance times speed. It is not the installed engine power.
 
 [Download the total resistance data](results/total_resistance.csv)
 
@@ -178,41 +137,20 @@ The two methods are not fully independent. Both use the same wave theory, and th
 
 The [calculation](calculation/) folder has the Python code for the mass, cushion, resistance, regression, propulsion and stability calculations. It needs only standard Python. To run it, open that folder and use `python design.py`, which writes `results.json`.
 
-## Numerical setup and limitations
-
-Steady incompressible external air flow; stationary craft; negative-X velocity at Max X, zero-gauge pressure at Min X, nominal symmetry on remaining far-field boundaries and no-slip body walls. Runs used 1000 pseudo-iterations. Earlier rear-first and incorrect-inlet cases are excluded from the corrected results. Mass balance, wall resolution, domain sensitivity and experimental validation remain outstanding. Cushion flow, water/free-surface effects, spray, skirt interactions and fan plume are excluded.
-
-## Residual convergence
-
-![Residual convergence plot](convergence/Residual_Convergence_Plot.JPG)
-
-Residual histories are used alongside force histories to assess numerical convergence. A residual plot alone does not establish mesh independence or physical validation.
-
-## Force extraction and resistance analysis
-
-Force data, residual plots and flow pictures for each speed: [5 knots](simulation%20results/5%20knots/) · [10 knots](simulation%20results/10%20knots/) · [15 knots](simulation%20results/15%20knots/) · [20 knots, three meshes](simulation%20results/20%20knots/)
-
-Each CSV contains pressure, viscous and total force components along the three coordinate axes. The corrected results use the magnitude of the final saved axial force; late-monitor averages are separate convergence diagnostics.
-
-The corrected summary above is transcribed from the simulation audit; the [first uploaded CSV](simulation%20results/Forces%20and%20moments%20Chart.csv) is the 20-knot, fineness-5 case.
-
 ## Repository navigation
 
-| Directory | Contents |
+| Folder | Contents |
 | --- | --- |
-| [geometry](geometry/) | First and updated Rhino models, and the updated shape used in the simulations |
-| [boundary_conditions](boundary_conditions/) | Inlet and outlet settings |
-| [convergence](convergence/) | Residual history |
-| [simulation results](simulation%20results/) | Force data, residuals and flow pictures for each speed, for both geometries |
-| [visualizations](visualizations/) | CAD and CFD pictures, including the updated model |
-| [results](results/) | Air drag, total resistance and regression data and plots |
+| [geometry](geometry/) | Rhino model and the shape used in the simulations |
+| [simulation results](simulation%20results/) | Setup pictures, and force data, residuals and flow pictures for each speed |
+| [results](results/) | Air drag and total resistance data and charts |
 | [calculation](calculation/) | Python code and full calculation results |
+| [visualizations](visualizations/) | Pictures of the Rhino model |
 
 ## Research status and limitations
 
 This is undergraduate thesis research and the results are preliminary.
 
-- The air drag changes by 1.8% between the last two meshes, so it is close to, but not fully, mesh independent.
 - The simulation does not include the water surface, the lift air, the propeller blades or the propeller jet.
 - The skirt drag and the regression depend on tests of a sidewall model with a lighter cushion loading.
 - The air gap, efficiencies and several masses are assumed.
@@ -221,9 +159,9 @@ This is undergraduate thesis research and the results are preliminary.
 ## Technical references
 
 - Sato, T. et al. (1986). [Fundamental study on marine air cushion vehicle](https://www.nmri.go.jp/service/repository_data/PNM13230201-00.pdf) (in Japanese). Report of Ship Research Institute, 23(2). Source of the model test data used in the regression.
-- [SimScale documentation](https://www.simscale.com/docs/) — solver setup, boundary conditions and post-processing.
-- [NASA NPARC Alliance: Verification and Validation tutorial](https://www.grc.nasa.gov/www/wind/valid/tutorial/tutorial.html) — numerical verification and grid convergence.
-- [ITTC recommended procedures and guidelines](https://www.ittc.info/) — general marine engineering numerical verification context.
+- [SimScale documentation](https://www.simscale.com/docs/) for solver setup, boundary conditions and post-processing.
+- [NASA NPARC Alliance: Verification and Validation tutorial](https://www.grc.nasa.gov/www/wind/valid/tutorial/tutorial.html) for numerical verification and grid convergence.
+- [ITTC recommended procedures and guidelines](https://www.ittc.info/) for marine numerical verification.
 
 The SimScale, NASA and ITTC links are general resources. None of these sources is experimental validation of this hovercraft.
 
